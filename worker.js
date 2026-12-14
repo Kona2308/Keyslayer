@@ -1,5 +1,5 @@
 // Keyslayer – Cloudflare Worker (gleiche API wie server.js, aber mit D1 statt SQLite-Datei)
-const MAX_LV = { hp: 5, ult: 4, sh: 3, slow: 3, gold: 3 };
+const MAX_LV = { hp: 5, ult: 4, sh: 3, slow: 3, gold: 3, err: 3, score: 4, combo: 3, start: 3, heal: 3, rez: 2, luck: 3, rune: 3, konter: 3 };
 const SESSION_MS = 1000 * 60 * 60 * 24 * 30;
 const enc = new TextEncoder();
 
@@ -41,6 +41,14 @@ function cleanSave(raw) {
     if (!row || typeof row !== 'object') continue;
     b[k] = { s: clampInt(row.s, 3), spm: clampInt(row.spm, 2000), acc: clampInt(row.acc, 100), score: clampInt(row.score, 1e9) };
   }
+  const les = {};
+  const srcL = src.les && typeof src.les === 'object' ? src.les : {};
+  for (const k of Object.keys(srcL)) {
+    if (!/^\d{1,2}$/.test(k) || Number(k) >= 40) continue;
+    const row = srcL[k];
+    if (!row || typeof row !== 'object') continue;
+    les[k] = { s: clampInt(row.s, 3), spm: clampInt(row.spm, 2000), acc: clampInt(row.acc, 100) };
+  }
   const arena = src.arena && typeof src.arena === 'object' ? src.arena : {};
   const typeSec = Number(src.typeSec);
   return {
@@ -48,7 +56,8 @@ function cleanSave(raw) {
     gold: clampInt(src.gold, 10_000_000),
     arena: { score: clampInt(arena.score, 1e9), wave: clampInt(arena.wave, 100_000) },
     typeSec: Number.isFinite(typeSec) ? Math.max(0, Math.min(60 * 60 * 24 * 365 * 20, typeSec)) : 0,
-    keys: clampInt(src.keys, 1e12)
+    keys: clampInt(src.keys, 1e12),
+    les
   };
 }
 
