@@ -133,6 +133,7 @@ button{font:inherit;cursor:pointer}
 </style>
 <section id="menu" style="display:none">
   <div class="cards" id="cards"></div>
+  <div class="how" id="lesmenu"></div>
   <div class="how" id="acct"></div>
   <div class="how shop" id="shop"></div>
   <div class="how">
@@ -149,6 +150,7 @@ button{font:inherit;cursor:pointer}
       <li><b>Perfekte Wörter</b> ohne Fehler geben 50% mehr Punkte; alle 5 perfekten Wörter heilst du.</li>
       <li>Jedes Kapitel: drei Wellen, dann ein Boss. Lädt er einen <b>Vernichtungsschlag</b>, tippe schnell das Konter-Wort, dann taumelt er.</li>
       <li>Mit Gold rüstest du in der <b>Schmiede</b> dauerhaft auf. Nach Kapitel 1 öffnet sich die endlose <b>Arena der Ewigkeit</b>.</li>
+      <li>Du kennst die Tasten noch nicht? In den <b>Tipp-Lektionen</b> übst du Schritt für Schritt wie bei Tipp10, ohne Monster.</li>
       <li>Mit echter Tastatur spielen. Esc führt zurück zur Karte.</li>
     </ul>
   </div>
@@ -160,20 +162,67 @@ button{font:inherit;cursor:pointer}
 .hint{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 16px;display:flex;justify-content:space-between;gap:6px 16px;flex-wrap:wrap;align-items:baseline}
 .hint b{font-size:18px}
 .hint span{color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums}
-.kb{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;display:grid;gap:6px;user-select:none}
-.row{display:flex;gap:5px}
-.k{flex:1;max-width:56px;height:44px;border-radius:8px;display:grid;place-items:center;font-weight:700;font-size:16px;color:#0d1a17;position:relative;opacity:.35;transition:opacity .1s,transform .1s}
-.k.wide{max-width:100px;flex:1.8;font-size:12px}.k.space{max-width:none;flex:7}
-.k.home::after{content:"";position:absolute;bottom:6px;width:12px;height:3px;border-radius:2px;background:#0d1a17}
+.kb{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:6px;user-select:none;width:100%;max-width:920px;margin:0 auto}
+.row{display:grid;grid-template-columns:repeat(60,1fr)}
+.row>*{margin:0 2px;min-width:0}
+.k{height:clamp(32px,5vw,48px);border-radius:8px;display:grid;place-items:center;font-weight:700;font-size:clamp(11px,1.7vw,17px);color:#0d1a17;position:relative;opacity:.35;transition:opacity .1s,transform .1s;overflow:hidden}
+.k.wide{font-size:clamp(8px,1.15vw,12px)}
+.k.dec{background:#4a5a54;color:#e6eee9;opacity:.22;font-size:clamp(8px,1.15vw,12px)}
+.k.home::after{content:"";position:absolute;bottom:5px;width:12px;height:3px;border-radius:2px;background:#0d1a17}
 .k.lit{opacity:.6}
+.k.new{opacity:.95;box-shadow:0 0 0 2px #fff7}
 .k.opt{opacity:.95;box-shadow:0 0 0 2px #fff8}
 .k.on{opacity:1;transform:translateY(-3px);box-shadow:0 0 0 3px var(--ink),0 6px 16px #0008}
-@media(max-width:600px){.k{height:34px;font-size:13px}.row{gap:3px}.kb{padding:8px 6px}}
+@media(max-width:600px){.kb{padding:8px 4px}.row>*{margin:0 1px}.k.home::after{bottom:3px;width:8px}}
+#les{display:none;gap:10px;position:relative}
+#les.on{display:grid}
+.lt{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 22px 20px;cursor:text}
+.lhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px 16px;flex-wrap:wrap;margin-bottom:8px}
+.lhead b{font:400 30px "Pirata One",serif;color:var(--gold)}
+.lhead span{color:var(--mute);font-size:14px}
+.lbar{height:8px;border-radius:5px;background:#0009;border:1px solid #fff2;overflow:hidden;margin-bottom:14px}
+.lbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3aa9c9,var(--rune));transition:width .15s}
+.ln{white-space:pre;overflow:hidden;font:700 clamp(20px,3.1vw,32px)/1.7 "Alegreya",Georgia,serif;letter-spacing:.05em;color:var(--mute);opacity:.5}
+.ln.done{opacity:.25}
+.ln.cur{opacity:1;color:var(--ink)}
+.ln .ok{color:#7be38f}
+.ln .cu{background:var(--gold);color:#06201f;border-radius:4px;padding:0 1px}
+.ln .cu.bad{background:var(--blood);color:#fff;animation:no .25s}
+.ltrap{position:absolute;opacity:0;width:1px;height:1px;left:0;top:0;font-size:16px}
+.lesgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
+.les-t{display:flex;flex-direction:column;gap:2px;text-align:left;background:#0f1e19;border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--ink);min-height:96px}
+.les-t:hover,.les-t:focus-visible{border-color:var(--rune)}
+.les-t b{font:400 26px "Pirata One",serif;color:var(--gold);letter-spacing:2px;line-height:1.1}
+.les-t small{color:var(--mute);font-size:13px}
+.les-t .stars{color:var(--gold);letter-spacing:2px}
+.imp{margin-top:18px;padding:18px 20px 8px;border-top:1px solid var(--line);text-align:center;color:var(--mute);font-size:15px}
+.imp h3{font-size:26px;color:var(--gold);margin-bottom:6px}
+.imp p{margin:3px 0}
+.imp a{color:var(--rune);font-weight:700;text-decoration:none}
+.imp a:hover,.imp a:focus-visible{text-decoration:underline}
 </style>
 <section id="play">
   <div class="hint"><b id="hint">Finger auf die Grundreihe …</b><span id="stats">0 Anschläge/min · 100%</span></div>
   <div class="kb" id="kb"></div>
 </section>
+
+<section id="les">
+  <div class="hint"><b id="lhint">Lektion</b><span id="lstats">0 Anschläge/min · 100%</span></div>
+  <div class="lt" id="lbox">
+    <div class="lhead"><b id="ltitle"></b><span id="lsub"></span></div>
+    <div class="lbar"><i id="lbari"></i></div>
+    <div id="ltext"></div>
+  </div>
+  <div class="kb" id="lkb"></div>
+  <input id="ltrap" class="ltrap" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Eingabe">
+</section>
+
+<footer class="imp">
+  <h3>Impressum</h3>
+  <p>Made by <b>Konrad Anzinger</b> and <b>Nico Peham</b></p>
+  <p><a href="https://github.com/Kona2308" target="_blank" rel="noopener noreferrer">https://github.com/Kona2308</a></p>
+  <p><a href="https://github.com/npeham" target="_blank" rel="noopener noreferrer">https://github.com/npeham</a></p>
+</footer>
 
 <style>
 .ov{position:fixed;inset:0;background:#05100dcc;display:none;place-items:center;padding:16px;z-index:5}
@@ -218,41 +267,41 @@ const FN={L5:'linker kleiner Finger',L4:'linker Ringfinger',L3:'linker Mittelfin
 const FC=f=>f==='T'?'var(--ft)':`var(--f${f[1]})`;
 const ROWS=[
  [['q','L5'],['w','L4'],['e','L3'],['r','L2'],['t','L2'],['z','R2'],['u','R2'],['i','R3'],['o','R4'],['p','R5'],['ü','R5']],
- [['a','L5'],['s','L4'],['d','L3'],['f','L2'],['g','L2'],['h','R2'],['j','R2'],['k','R3'],['l','R4'],['ö','R5'],['ä','R5'],['ent','R5']],
- [['shl','L5'],['y','L5'],['x','L4'],['c','L3'],['v','L2'],['b','L2'],['n','R2'],['m','R2'],[',','R3'],['.','R4'],['-','R5'],['shr','R5']],
+ [['a','L5'],['s','L4'],['d','L3'],['f','L2'],['g','L2'],['h','R2'],['j','R2'],['k','R3'],['l','R4'],['ö','R5'],['ä','R5']],
+ [['y','L5'],['x','L4'],['c','L3'],['v','L2'],['b','L2'],['n','R2'],['m','R2']],
  [[' ','T']]];
-const FING={};ROWS.flat().forEach(([k,f])=>FING[k]=f);
+const FING={ent:'R5',shl:'L5',shr:'R5'};ROWS.flat().forEach(([k,f])=>FING[k]=f);
 
 /* ---------- Kapitel ---------- */
 const CH=[
  {n:'Moosgrund',keys:'Grundreihe: A S D F G H J K L Ö Ä',learn:'asdfghjklöä',sky:0x1c3527,ground:0x2b4a30,lane:0x4d6b45,hemi:0xa8e0b0,prop:'forest',dust:0xd8f07a,moon:0xf0eac0,fog:[14,62],
   first:['fj','dk','sl','aö','gh'],
-  words:'da ja das als lag gas hals saal fall kahl glas lass half dass fass all falls kalk öl fad hall'.split(' '),
+  words:'da ja das als lag gas hals saal fall kahl glas lass half dass fass all falls kalk öl fad hall jagd hass sah kajak ölfass jäh haha'.split(' '),
   short:'da ja als gas all öl lag'.split(' '),
   waves:[['schleim','schleim','schleim','schleim','schleim'],['schleim','pilz','schleim','truhe','pilz','schleim','pilz'],['pilz','schleim','pilz','pilz','schleim','truhe','pilz','schleim']],
   boss:'golemB',bspawn:['schleim','pilz'],every:3.4,segs:4,speed:1.5,gap:3.3,target:100},
  {n:'Nebelwald',keys:'+ obere Reihe: Q W E R T Z U I O P Ü',learn:'asdfghjklöäqwertzuiopü',sky:0x2b3e4a,ground:0x27373d,lane:0x46595d,hemi:0xbcd4e6,prop:'mist',dust:0xbfe6ff,moon:0xdfe9f0,fog:[8,48],
   first:['de','ki','fr','ju','gt'],
-  words:'tor wolf rose riese geist feuer pfeil dorf eule wald troll fels kette ritter gift ruhe erde furt otter weg ufer lied pfad tief seil sieg pirat juwel quelle zweig'.split(' '),
+  words:'tor wolf rose riese geist feuer pfeil dorf eule wald troll fels kette ritter gift ruhe erde furt otter weg ufer lied pfad tief seil sieg pirat juwel quelle zweig wiese hirte ziege wolke eiche fluss torte quarz raupe wetter pferd tür'.split(' '),
   short:'tor weg tau ast eis tal ufer'.split(' '),
   waves:[['bat','geist','bat','geist','bat'],['geist','bat','truhe','geist','bat','geist','bat'],['bat','geist','bat','geist','truhe','bat','geist','bat']],
   boss:'geistK',bspawn:['bat','geist'],every:3,segs:4,speed:1.9,gap:2.9,target:120},
- {n:'Knochengruft',keys:'+ untere Reihe: Y X C V B N M , .',learn:'asdfghjklöäqwertzuiopüyxcvbnm,.',sky:0x2a2236,ground:0x2b2631,lane:0x4b4353,hemi:0xc9b9e6,prop:'crypt',dust:0xc9a0ff,moon:0xc9b9e6,fog:[12,55],
+ {n:'Knochengruft',keys:'+ untere Reihe: Y X C V B N M',learn:'asdfghjklöäqwertzuiopüyxcvbnm',sky:0x2a2236,ground:0x2b2631,lane:0x4b4353,hemi:0xc9b9e6,prop:'crypt',dust:0xc9a0ff,moon:0xc9b9e6,fog:[12,55],
   first:['jm','fv','dc','kn','bv'],
-  words:'knochen gruft schwert zombie vampir nacht mumie grab sarg bann schatten zauber fluch kerze nebel krypta schauder gebein moder hexe axt mond schaufel blutmond'.split(' '),
+  words:'knochen gruft schwert zombie vampir nacht mumie grab sarg bann schatten zauber fluch kerze nebel krypta schauder gebein moder hexe axt mond schaufel blutmond rabe dämon nixe banshee kobold sumpf verlies sarkophag baron bote ghul fledermaus'.split(' '),
   short:'axt grab sarg bann gift mond moder'.split(' '),
-  waves:[['skelett','gift','skelett','bat','gift'],['skelett','bat','gift','truhe','skelett','geist','bat'],['skelett','skelett','gift','bat','truhe','geist','skelett','bat']],
+  waves:[['skelett','gift','skelett','bat','gift'],['skelett','bat','gift','truhe','skelett','geist','bat'],['skelett','skelett','gift','bat','truhe','geist','skelett','bat'],['skelett','geist','gift','skelett','bat','truhe','gift','skelett','geist','bat']],
   boss:'skelettK',bspawn:['skelett','bat','gift'],every:2.7,segs:4,speed:2.2,gap:2.6,target:140},
- {n:'Drachenhort',keys:'Großbuchstaben, Satzzeichen, ganze Sätze',learn:'',sky:0x3a1410,ground:0x2a1512,lane:0x4a2a20,hemi:0xffb080,prop:'lava',dust:0xff8a3a,moon:0xffb070,fog:[14,60],
+ {n:'Drachenhort',keys:'Großbuchstaben und ganze Sätze',learn:'asdfghjklöäqwertzuiopüyxcvbnm',sky:0x3a1410,ground:0x2a1512,lane:0x4a2a20,hemi:0xffb080,prop:'lava',dust:0xff8a3a,moon:0xffb070,fog:[14,60],
   first:['Ja','Los','Mut','Gold','Heil'],
-  words:'Glut Asche Feuer Ritter Schwert Drache Hort Klinge Rune Stahl Zorn Lava Kralle Schuppe Funke Rauch Brand Esse Ofen Vulkan Panzer Nacht'.split(' '),
+  words:'Glut Asche Feuer Ritter Schwert Drache Hort Klinge Rune Stahl Zorn Lava Kralle Schuppe Funke Rauch Brand Esse Ofen Vulkan Panzer Nacht Flamme Hitze Schatz Wächter Krone Turm Zunge Qualm Held Eisen Burg Pfeil Kampf Sieg Sturm'.split(' '),
   short:'Glut Asche Rauch Funke Brand Hitze Qualm'.split(' '),
-  phrases:['Der Hort glüht.','Mut, Ritter.','Feuer und Glut.','Sein Atem brennt.','Halte die Klinge.','Schuppen aus Stahl.','Die Erde bebt.','Runen leuchten.','Kein Weg zurück.','Jetzt oder nie.'],
-  waves:[['golemS','skelett','bat','golemS','skelett'],['bat','golemS','truhe','skelett','golemS','bat','skelett'],['golemS','skelett','golemS','bat','truhe','skelett','golemS','bat']],
+  phrases:['Der Hort glüht','Mut Ritter','Feuer und Glut','Sein Atem brennt','Halte die Klinge','Schuppen aus Stahl','Die Erde bebt','Runen leuchten','Kein Weg zurück','Jetzt oder nie','Der Drache erwacht','Stahl gegen Schuppen','Die Flamme wächst','Halte den Schild hoch','Heute fällt der Wurm','Kein Feuer brennt ewig'],
+  waves:[['golemS','skelett','bat','golemS','skelett'],['bat','golemS','truhe','skelett','golemS','bat','skelett'],['golemS','skelett','golemS','bat','truhe','skelett','golemS','bat'],['golemS','skelett','bat','golemS','truhe','skelett','golemS','bat','golemS']],
   boss:'drache',bspawn:['feuer','feuer','skelett'],every:2.4,segs:5,speed:2.2,gap:2.6,target:150}];
 
 /* ---------- Konto und Speicher ---------- */
-function blankSave(){return {u:0,b:{},up:{},gold:0,arena:{score:0,wave:0},typeSec:0,keys:0}}
+function blankSave(){return {u:0,b:{},up:{},gold:0,arena:{score:0,wave:0},typeSec:0,keys:0,les:{}}}
 let SAVE=blankSave();
 let AUTH={user:null};
 let saveTimer=null,saveBusy=false,saveAgain=false;
@@ -268,7 +317,7 @@ function applySave(s){
  SAVE=blankSave();
  SAVE.u=s.u||0;SAVE.b=s.b||{};SAVE.up=s.up||{};SAVE.gold=s.gold||0;
  SAVE.arena=s.arena&&typeof s.arena==='object'?s.arena:{score:0,wave:0};
- SAVE.typeSec=Number(s.typeSec)||0;SAVE.keys=s.keys||0;
+ SAVE.typeSec=Number(s.typeSec)||0;SAVE.keys=s.keys||0;SAVE.les=s.les&&typeof s.les==='object'?s.les:{};
 }
 function updateWho(){
  if(!AUTH.user){$('who').hidden=true;$('logout').hidden=true;return}
@@ -521,18 +570,25 @@ let flT=0;function flash(){$('flash').style.transition='none';$('flash').style.o
 function screenPos(e){v3.copy(e.g.position);v3.y+=e.lh;v3.project(camera);const r=stage.getBoundingClientRect();return{x:(v3.x*.5+.5)*r.width,y:(-v3.y*.5+.5)*r.height,z:v3.z}}
 
 /* ---------- Tastatur ---------- */
-function drawKb(){
- $('kb').innerHTML=ROWS.map((r,ri)=>`<div class="row" style="padding-left:${[0,11,0,18][ri]}%;${ri==3?'padding-right:18%':''}">${r.map(([k,f])=>{
-  const lab=k.startsWith('sh')?'Shift':k==='ent'?'Enter':k===' '?'Leertaste':k.toUpperCase();
-  const cls=(k.length>1?' wide':'')+(k===' '?' space':'')+(k==='f'||k==='j'?' home':'');
-  return `<div class="k${cls}" data-k="${esc(k)}" style="background:${FC(f)}">${esc(lab)}</div>`}).join('')}</div>`).join('');
+let KB=null;
+function drawKb(root){
+ KB=root||$('kb');
+ const key=(k,f,span)=>`<div class="k${k===' '?' space':''}${k==='f'||k==='j'?' home':''}" data-k="${esc(k)}" style="grid-column:span ${span};background:${FC(f)}">${esc(k===' '?'Leertaste':k.toUpperCase())}</div>`;
+ const wide=(k,lab,f,span)=>`<div class="k wide" data-k="${k}" style="grid-column:span ${span};background:${FC(f)}">${lab}</div>`;
+ const dec=(lab,span)=>`<div class="k dec" style="grid-column:span ${span}">${lab}</div>`;
+ const sp=n=>`<i style="grid-column:span ${n}"></i>`;
+ const L=i=>ROWS[i].map(([k,f])=>key(k,f,4)).join('');
+ KB.innerHTML=`<div class="row">${dec('Tab',6)}${L(0)}${sp(10)}</div>`
+  +`<div class="row">${dec('Caps',7)}${L(1)}${wide('ent','Enter','R5',9)}</div>`
+  +`<div class="row">${wide('shl','Shift','L5',9)}${L(2)}${dec(',',4)}${dec('.',4)}${dec('-',4)}${wide('shr','Shift','R5',11)}</div>`
+  +`<div class="row">${sp(15)}${key(' ','T',25)}${sp(20)}</div>`;
 }
-const keyEl=k=>document.querySelector(`.k[data-k="${CSS.escape(k)}"]`);
+const keyEl=k=>KB.querySelector(`.k[data-k="${CSS.escape(k)}"]`);
 function markKey(ch,cls){const base=ch.toLowerCase(),f=FING[base],el=keyEl(base);if(el)el.classList.add(cls);
  if(f&&ch!==base){const sh=keyEl(f[0]==='L'?'shr':'shl');if(sh)sh.classList.add(cls)}return f}
 function kbHint(){
  if(!G)return;
- document.querySelectorAll('.k').forEach(e=>{e.classList.remove('on','opt');e.classList.toggle('lit',G.c.learn.includes(e.dataset.k)&&e.dataset.k.length===1)});
+ KB.querySelectorAll('.k').forEach(e=>{const k=e.dataset.k||'';e.classList.remove('on','opt');e.classList.toggle('lit',k.length===1&&G.c.learn.includes(k))});
  if(G.ult>=100)markKey('ent','opt');
  if(G.tgt){const ch=G.tgt.word[G.tgt.i],base=ch.toLowerCase(),f=markKey(ch,'on');const up=ch!==base;
   $('hint').textContent=f?`${ch===' '?'Leertaste':ch.toUpperCase()} – ${FN[f]}`+(up?` + Shift mit dem ${f[0]==='L'?'rechten':'linken'} kleinen Finger`:''):'Nächste Taste: '+ch;
@@ -549,7 +605,16 @@ const UP=[
  {id:'ult',n:'Runenkern',now:l=>l?`Runensturm lädt ${l*20}% schneller`:'Runensturm lädt normal',step:'+20% Ladetempo',max:4,cost:[60,120,200,300]},
  {id:'sh',n:'Schutzrune',now:l=>l?`${l} Schild${l>1?'e':''} zu Kampfbeginn`:'Kein Startschild',step:'+1 Schild',max:3,cost:[80,180,320]},
  {id:'slow',n:'Zeitsand',now:l=>l?`Monster ${l*6}% langsamer`:'Monster normal schnell',step:'−6% Monstertempo',max:3,cost:[70,160,280]},
- {id:'gold',n:'Glücksklee',now:l=>l?`${l*20}% mehr Gold`:'Normale Goldbeute',step:'+20% Gold',max:3,cost:[50,120,220]}];
+ {id:'gold',n:'Glücksklee',now:l=>l?`${l*20}% mehr Gold`:'Normale Goldbeute',step:'+20% Gold',max:3,cost:[50,120,220]},
+ {id:'err',n:'Eisenhaut',now:l=>`Ein Tippfehler kostet ${String(2-.5*l).replace('.',',')} LP`,step:'−0,5 LP pro Fehler',max:3,cost:[50,110,200]},
+ {id:'score',n:'Ruhmeskranz',now:l=>l?`${l*10}% mehr Punkte`:'Normale Punkte',step:'+10% Punkte',max:4,cost:[60,130,220,350]},
+ {id:'combo',n:'Serien-Siegel',now:l=>`Multiplikator steigt alle ${15-l} Treffer`,step:'−1 Treffer pro Stufe',max:3,cost:[90,200,350]},
+ {id:'start',n:'Kampfgeist',now:l=>l?`Runensturm startet bei ${l*20}%`:'Runensturm startet leer',step:'+20% Startladung',max:3,cost:[70,150,260]},
+ {id:'heal',n:'Heilquelle',now:l=>`Perfekt-Heilung ${5+3*l} LP, nach Welle ${15+5*l} LP`,step:'mehr Heilung',max:3,cost:[60,130,230]},
+ {id:'luck',n:'Schatzkompass',now:l=>l?`Truhen: +${10*l} Gold und +${8*l} LP`:'Normale Truhen',step:'+10 Gold, +8 LP je Truhe',max:3,cost:[60,130,220]},
+ {id:'rune',n:'Runenweisheit',now:l=>l?`Frost ${String(5+1.5*l).replace('.',',')} s, Kettenblitz trifft ${3+l}`:'Runen wirken normal',step:'längerer Frost, mehr Blitze',max:3,cost:[80,170,300]},
+ {id:'konter',n:'Konterfokus',now:l=>l?`+${String(Math.round(6*l)/10).replace('.',',')} s Zeit gegen Vernichtungsschläge`:'Normale Konterzeit',step:'+0,6 s Konterzeit',max:3,cost:[60,130,230]},
+ {id:'rez',n:'Phönixfeder',now:l=>l?`Einmal pro Kampf mit ${[0,35,65][l]}% LP wiederbeleben`:'Keine Wiederbelebung',step:l=>l?'mehr LP beim Aufstehen':'1× Wiederbelebung',max:2,cost:[250,500]}];
 const RUNES={frost:{n:'Frostrune',c:0x7fd8ff,css:'#7fd8ff'},schild:{n:'Schildrune',c:0x7be38f,css:'#7be38f'},blitz:{n:'Blitzrune',c:0xc77dff,css:'#d9a6ff'}};
 function bRune(col){const g=GRP(),b=GRP();g.add(b);
  mesh(new T3.OctahedronGeometry(.45),GL(col,1.8),0,0,0,b,false);
@@ -601,7 +666,9 @@ function spawn(kind,fromBoss){
  if(fromBoss)burst(o.g.position.clone().setY(1),0xffffff,8,3,.6);
  kbHint();return e}
 function removeE(e){e.gone=true;scene.remove(e.g);disposeTree(e.g);if(e.lab)e.lab.remove();const i=G?G.en.indexOf(e):-1;if(i>=0)G.en.splice(i,1)}
-function mult(){return 1+Math.min(3,Math.floor(G.combo/15))}
+const cstep=()=>15-lv('combo');
+function mult(){return 1+Math.min(3,Math.floor(G.combo/cstep()))}
+function addScore(n){const v=Math.round(n*(1+.1*lv('score')));G.score+=v;return v}
 function gainGold(n){const v=Math.max(1,Math.round(n*(1+.2*lv('gold'))));G.gold+=v;return v}
 function bank(){if(G&&!G.banked){G.banked=1;SAVE.gold+=G.gold;store()}}
 
@@ -610,7 +677,7 @@ function start(i){
  if(ac&&ac.state==='suspended')ac.resume();
  endGame();const arena=i==='A',c=arena?arenaCfg(0):CH[i];buildWorld(arena?0:i);clearPreview();
  const mh=100+15*lv('hp');
- G={ci:i,c,maxHp:mh,hp:mh,shield:lv('sh'),gold:0,score:0,combo:0,best:0,ok:0,err:0,perf:0,typeT:0,ult:0,wave:0,fi:0,
+ G={ci:i,c,maxHp:mh,hp:mh,shield:lv('sh'),gold:0,score:0,combo:0,best:0,ok:0,err:0,perf:0,typeT:0,ult:20*lv('start'),rez:lv('rez')?1:0,wave:0,fi:0,
   queue:arena?genWave(0):[...c.waves[0]],spawnT:1.2,en:[],tgt:null,boss:null,phase:'wave',timers:[],pending:false,over:false,frost:0,stun:0,slowT:0,konter:null,kT:9,hb:0};
  mode='game';$('menu').style.display='none';$('play').classList.add('on');$('flee').hidden=false;
  ['hudl','hudr','ult'].forEach(id=>$(id).hidden=false);$('prev').textContent='';$('boss').classList.remove('on');
@@ -641,10 +708,10 @@ function press(ch){
 }
 function hit(e){
  const was=G.ult;
- G.ok++;SAVE.keys=(SAVE.keys||0)+1;G.combo++;G.best=Math.max(G.best,G.combo);G.score+=10*mult();G.ult=Math.min(100,G.ult+1.6*(1+.2*lv('ult')));e.i++;
+ G.ok++;SAVE.keys=(SAVE.keys||0)+1;G.combo++;G.best=Math.max(G.best,G.combo);addScore(10*mult());G.ult=Math.min(100,G.ult+1.6*(1+.2*lv('ult')));e.i++;
  bolt(e);hero.swing=1;tone(G.combo>=20?880:520+e.i*25,.05);
  if(G.combo===20){banner('Keyslayer erwacht!',900);tone(660,.15,'triangle',.08);setTimeout(()=>tone(990,.2,'triangle',.08),120)}
- if(G.combo===15||G.combo===30||G.combo===45)banner(`Multiplikator x${mult()}`,700);
+ if(G.combo%cstep()===0&&G.combo<=cstep()*3)banner(`Multiplikator x${mult()}`,700);
  if(G.ult>=100&&was<100){banner('Runensturm bereit – Enter!',1200);tone(784,.3,'triangle',.07)}
  if(!e.boss&&!e.static)e.z=Math.max(-50,e.z-.35);
  if(e.i>=e.word.length){G.tgt=null;e.lab.classList.remove('tg');if(e.boss)segDone(e);else kill(e)}else setLab(e);
@@ -653,22 +720,22 @@ function hit(e){
 function miss(e){
  G.err++;SAVE.keys=(SAVE.keys||0)+1;G.combo=0;G.perf=0;tone(110,.15,'sawtooth',.05);
  if(e){e.miss=1;e.lab.classList.remove('no');void e.lab.offsetWidth;e.lab.classList.add('no')}
- dmgHero(2,false);updHud();kbHint();
+ dmgHero(Math.max(.5,2-.5*lv('err')),false);updHud();kbHint();
 }
 function dmgHero(d,block){
  if(block&&G.shield>0){G.shield--;banner('Geblockt!',700);ring(hero.g.position,0x7be38f,1.2);tone(880,.12,'triangle',.07);shake=Math.max(shake,.15);updHud();return}
  G.hp-=d;hero.hurt=.3;flash();shake=Math.max(shake,d>5?.45:.15);
- const r=stage.getBoundingClientRect();pop('−'+d,'ow',r.width/2,r.height*.62);
- if(G.hp<=0&&!G.over)lose();
+ const r=stage.getBoundingClientRect();pop('−'+String(d).replace('.',','),'ow',r.width/2,r.height*.62);
+ if(G.hp<=0&&!G.over){if(G.rez>0){G.rez--;G.hp=Math.round(G.maxHp*[0,.35,.65][lv('rez')]);G.slowT=.8;banner('Phönixfeder! Du stehst wieder auf',1500);ring(hero.g.position,0xffb347,2.2);burst(hero.g.position.clone().setY(1),0xffb347,26,7,1.2);tone(392,.2,'triangle',.08);setTimeout(()=>tone(784,.35,'triangle',.08),160);updHud()}else lose()}
 }
 function kill(e,quiet){
  e.dead=true;e.dieT=.14;const p=screenPos(e),perfect=!e.miss&&!quiet&&e.k!=='konter';
- let pts=e.word.length*5*mult()*(e.elite?2:1)+(e.k==='truhe'?100:0);if(perfect)pts=Math.round(pts*1.5);G.score+=pts;
- const gv=gainGold(Math.ceil(e.word.length/2)*(e.elite?2:1)+(perfect?1:0)+(e.k==='truhe'?25:0)+(e.k==='konter'?15:0));
+ let pts=e.word.length*5*mult()*(e.elite?2:1)+(e.k==='truhe'?100:0);if(perfect)pts=Math.round(pts*1.5);pts=addScore(pts);
+ const gv=gainGold(Math.ceil(e.word.length/2)*(e.elite?2:1)+(perfect?1:0)+(e.k==='truhe'?25+10*lv('luck'):0)+(e.k==='konter'?15:0));
  if(e.lab){e.lab.remove();e.lab=null}
  if(!quiet){pop('+'+pts,'sc',p.x,p.y);pop('+'+gv+' Gold','gd',p.x,p.y+30)}
- if(perfect){G.perf++;if(G.perf%5===0){const h=Math.min(5,G.maxHp-G.hp);G.hp+=h;banner(`${G.perf} perfekte Wörter! +${Math.round(h)} LP`,900)}else if(e.k!=='truhe'&&!e.rt)pop('Perfekt!','pf',p.x,p.y-32)}
- if(e.k==='truhe'){const h=Math.min(25,G.maxHp-G.hp);G.hp+=h;G.ult=Math.min(100,G.ult+25);banner(`Schatz! +${Math.round(h)} LP`,900);tone(1047,.15,'triangle',.08);setTimeout(()=>tone(1319,.25,'triangle',.08),120);if(h>0)pop('+'+Math.round(h),'heal',p.x,p.y+60)}
+ if(perfect){G.perf++;if(G.perf%5===0){const h=Math.min(5+3*lv('heal'),G.maxHp-G.hp);G.hp+=h;banner(`${G.perf} perfekte Wörter! +${Math.round(h)} LP`,900)}else if(e.k!=='truhe'&&!e.rt)pop('Perfekt!','pf',p.x,p.y-32)}
+ if(e.k==='truhe'){const h=Math.min(25+8*lv('luck'),G.maxHp-G.hp);G.hp+=h;G.ult=Math.min(100,G.ult+25);banner(`Schatz! +${Math.round(h)} LP`,900);tone(1047,.15,'triangle',.08);setTimeout(()=>tone(1319,.25,'triangle',.08),120);if(h>0)pop('+'+Math.round(h),'heal',p.x,p.y+60)}
  else if(e.rt)runeFx(e.rt,e);
  else if(e.k==='konter'){G.konter=null;G.stun=3;G.slowT=.5;G.ult=Math.min(100,G.ult+30);banner('Gekontert! Der Boss taumelt',1100);boom(.4,.2);if(G.boss)G.boss.flash=.4}
  else{tone(392,.1,'triangle',.07);setTimeout(()=>tone(587,.15,'triangle',.07),80)}
@@ -676,9 +743,9 @@ function kill(e,quiet){
 }
 function runeFx(t,e){
  tone(988,.15,'triangle',.08);setTimeout(()=>tone(1319,.2,'triangle',.08),100);
- if(t==='frost'){G.frost=5;banner('Frost! Alles erstarrt',1000)}
+ if(t==='frost'){G.frost=5+1.5*lv('rune');banner('Frost! Alles erstarrt',1000)}
  else if(t==='schild'){G.shield=Math.min(5,G.shield+1);banner('Schild +1',900)}
- else{const ts=G.en.filter(x=>!x.dead&&!x.boss&&x!==e&&x.k!=='konter').sort((a,b)=>b.g.position.z-a.g.position.z).slice(0,3);
+ else{const ts=G.en.filter(x=>!x.dead&&!x.boss&&x!==e&&x.k!=='konter').sort((a,b)=>b.g.position.z-a.g.position.z).slice(0,3+lv('rune'));
   banner(ts.length?'Kettenblitz!':'Blitz ins Leere …',900);
   ts.forEach((x,k)=>{x.doomed=true;setTimeout(()=>{if(G&&!x.dead){zap(x);kill(x)}},80+k*110)})}
  updHud();
@@ -700,7 +767,7 @@ function ultimate(){
  updHud();kbHint();
 }
 function waveClear(){
- const h=Math.min(15,G.maxHp-G.hp);G.hp+=h;updHud();banner(`Welle geschafft!${h>0?' +'+Math.round(h)+' LP':''}`,1300);tone(523,.12,'triangle',.07);setTimeout(()=>tone(784,.2,'triangle',.07),120);
+ const h=Math.min(15+5*lv('heal'),G.maxHp-G.hp);G.hp+=h;updHud();banner(`Welle geschafft!${h>0?' +'+Math.round(h)+' LP':''}`,1300);tone(523,.12,'triangle',.07);setTimeout(()=>tone(784,.2,'triangle',.07),120);
  later(1.6,nextWave);
 }
 function nextWave(){
@@ -718,13 +785,13 @@ function startBoss(){
  $('bossn').textContent=d.n;$('boss').classList.add('on');banner('Boss: '+d.n,1600);boom(.8,.25);shake=.3;updHud();kbHint();
 }
 function segDone(b){
- b.si++;b.flash=.3;shake=.5;boom(.5,.3);G.score+=200*mult();gainGold(10);G.slowT=.3;
+ b.si++;b.flash=.3;shake=.5;boom(.5,.3);addScore(200*mult());gainGold(10);G.slowT=.3;
  const p=b.g.position.clone();p.y=3;burst(p,0xe5483b,24,8,1.4);ring(b.g.position,0xffd23f,2);
  if(b.si>=b.segs.length)return bossDie(b);
  b.word=b.segs[b.si];b.i=0;setLab(b);banner(b.si>=2?`Er tobt! Noch ${b.segs.length-b.si}`:`Volltreffer! Noch ${b.segs.length-b.si}`,900);updHud();kbHint();
 }
 function spawnKonter(){const b=G.boss,e=spawn('konter',true);if(!e){G.kT=1;return}
- e.static=1;e.max=e.life=G.c.arena?4.5:Math.max(3.8,5.5-G.ci*.4);e.g.position.set(b.g.position.x,3.2,b.g.position.z+7);
+ e.static=1;e.max=e.life=(G.c.arena?4.5:Math.max(3.8,5.5-G.ci*.4))+.6*lv('konter');e.g.position.set(b.g.position.x,3.2,b.g.position.z+7);
  G.konter=e;G.kT=10+Math.random()*4;b.o.mouth=1;banner('Vernichtungsschlag! Konter ihn!',1300);tone(140,.5,'sawtooth',.06);shake=.25}
 function konterHit(k){G.konter=null;k.dead=true;k.dieT=9;k.fly=0;k.from=k.g.position.clone();if(k.lab){k.lab.remove();k.lab=null}if(G.tgt===k)G.tgt=null;kbHint()}
 function bossDie(b){
@@ -817,21 +884,23 @@ function lose(){
  setTimeout(()=>{if(mode==='game'&&G)dialog(html)},700);
 }
 function dialog(html){$('dlg').innerHTML=html;$('ov').classList.add('on');const b=$('dlg').querySelector('.main')||$('dlg').querySelector('button');if(b)b.focus()}
-$('dlg').onclick=e=>{const a=e.target.closest('[data-a]');if(!a)return;$('ov').classList.remove('on');const i=G?G.ci:0;
+$('dlg').onclick=e=>{const a=e.target.closest('[data-a]');if(!a)return;$('ov').classList.remove('on');if(LS){if(a.dataset.a==='lnext')return startLesson(Math.min(LESSONS.length-1,LS.id+1));if(a.dataset.a==='lagain')return startLesson(LS.id)}
+ const i=G?G.ci:0;
  if(a.dataset.a==='next')start(i+1);else if(a.dataset.a==='again')start(i);else toMenu()};
 
 /* ---------- Menü ---------- */
 const hex=n=>'#'+n.toString(16).padStart(6,'0');
 function drawMenu(){
+ drawLessons();
  const owned=UP.filter(u=>lv(u.id)>0).map(u=>`${u.n} Stufe ${lv(u.id)}/${u.max}`);
- $('acct').innerHTML=`<h3>Dein Konto</h3><p>Tippzeit: <b>${fmtDur(SAVE.typeSec)}</b> · Anschläge: <b>${(SAVE.keys||0).toLocaleString('de-DE')}</b> · Gold im Beutel: <b>${SAVE.gold.toLocaleString('de-DE')}</b></p><p>Gekaufte Gegenstände: ${esc(owned.length?owned.join(' · '):'noch keine')}</p>`;
+ $('acct').innerHTML=`<h3>Dein Konto</h3><p>Tippzeit: <b>${fmtDur(SAVE.typeSec)}</b> · Anschläge: <b>${(SAVE.keys||0).toLocaleString('de-DE')}</b> · Gold im Beutel: <b>${SAVE.gold.toLocaleString('de-DE')}</b> · Lektionen: <b>${Object.keys(SAVE.les||{}).length}/${LESSONS.length}</b></p><p>Gekaufte Gegenstände: ${esc(owned.length?owned.join(' · '):'noch keine')}</p>`;
  const arenaOpen=SAVE.u>=1||!!SAVE.b[0];
  $('cards').innerHTML=CH.map((c,i)=>{const b=SAVE.b[i],lock=i>SAVE.u;
   return `<button class="card" data-i="${i}" ${lock?'disabled':''} style="background:linear-gradient(160deg,${hex(c.lane)},${hex(c.sky)} 55%,${hex(c.ground)})"><small>Kapitel ${i+1}</small><h2>${c.n}</h2><small>${c.keys}</small><div class="stars">${b?'★'.repeat(b.s)+'☆'.repeat(3-b.s):'☆☆☆'}</div>${b?`<small>Rekord: ${(b.score||0).toLocaleString('de-DE')} Punkte · ${b.spm} Anschläge/min</small>`:''}</button>`}).join('')+
   `<button class="card" data-i="A" ${arenaOpen?'':'disabled'} style="background:linear-gradient(160deg,#6a1f2e,#24112a 55%,#0d1a17)"><small>Endlos-Modus</small><h2>Arena der Ewigkeit</h2><small>Endlose Wellen, alle 4 Wellen ein Boss, die Welt wechselt. Wie weit kommst du?</small>${SAVE.arena.score?`<small>Rekord: ${SAVE.arena.score.toLocaleString('de-DE')} Punkte · Welle ${SAVE.arena.wave}</small>`:''}</button>`;
  document.querySelectorAll('.card').forEach(el=>{const i=el.dataset.i==='A'?'A':+el.dataset.i;el.onclick=()=>start(i);el.onmouseenter=el.onfocus=()=>{if(!el.disabled)preview(i==='A'?Math.min(SAVE.u,3):i)}});
  $('shop').innerHTML=`<div class="shead"><h3>Schmiede</h3><b>${SAVE.gold.toLocaleString('de-DE')} Gold</b></div><div class="ups">${UP.map(u=>{const l=lv(u.id),mx=l>=u.max,cost=u.cost[l],can=!mx&&SAVE.gold>=cost;
-  return `<div class="up"><div><b>${u.n}</b> <small>Stufe ${l}/${u.max}</small><p>${u.now(l)}</p></div><button class="btn${can?' main':''}" data-u="${u.id}" ${can?'':'disabled'}>${mx?'Maximum':`${u.step} · ${cost} Gold`}</button></div>`}).join('')}</div>
+  return `<div class="up"><div><b>${u.n}</b> <small>Stufe ${l}/${u.max}</small><p>${u.now(l)}</p></div><button class="btn${can?' main':''}" data-u="${u.id}" ${can?'':'disabled'}>${mx?'Maximum':`${typeof u.step==='function'?u.step(l):u.step} · ${cost} Gold`}</button></div>`}).join('')}</div>
   <p class="note">Gold gibt es in jedem Kampf, auch wenn du fällst. Perfekte Wörter, Elite-Monster, Truhen, Konter und Bosse bringen mehr.</p>`;
  $('shop').querySelectorAll('[data-u]').forEach(bt=>bt.onclick=()=>{const u=UP.find(x=>x.id===bt.dataset.u),l=lv(u.id),cost=u.cost[l];
   if(l>=u.max||SAVE.gold<cost)return;SAVE.gold-=cost;SAVE.up[u.id]=l+1;store();
@@ -843,9 +912,104 @@ function preview(i){
  if(mode!=='menu')return;buildWorld(i);clearPreview();const c=CH[i];prevBoss=B[c.boss].b();prevBoss.g.position.set(0,0,-20);scene.add(prevBoss.g);
  $('prev').innerHTML=`<small>Kapitel ${i+1} · Boss</small>${esc(B[c.boss].n)}`;
 }
-function toMenu(){bank();endGame();mode='menu';$('play').classList.remove('on');$('menu').style.display='';$('flee').hidden=true;$('ov').classList.remove('on');
+function toMenu(){if(LS){store();LS=null}$('les').classList.remove('on');$('stage').style.display='';bank();endGame();mode='menu';$('play').classList.remove('on');$('menu').style.display='';$('flee').hidden=true;$('ov').classList.remove('on');
  ['hudl','hudr','ult'].forEach(id=>$(id).hidden=true);$('boss').classList.remove('on');hero.glow=0;drawMenu();preview(Math.min(SAVE.u,CH.length-1))}
 $('flee').onclick=toMenu;
+
+/* ---------- Tipp-Lektionen (wie bei Tipp10, nur Buchstaben) ---------- */
+const WORDS=`alle also aber alt arm auch aus bad bald band bank baum bein berg bett bild bis blau blut boot brot bruder buch bunt dach dank dann das dass dein dem den denn der dich dick die dies dir dorf drei dunkel durch eben eigen eine einen eis eisen eltern ende erde erst esel essen etwa euch fach fahren fall farbe fast fehler feld fell fels fenster fest feuer finden fisch flach fleisch fluss form frau frei freund frisch froh frucht ganz garten gast geben gehen geld gelb gern gras haar haben halb hall halten hand hart hase haus heiss helfen hell herr herz heute hier hilfe himmel hoch hof holen holz hose hund hunger hut ich idee igel immer ist jagd jahr jeder jetzt jung kalt kamm kann karte katze kaufen kein kerze kind kirche klar klein klug knie koch kopf korb kraft krank kuchen kuh kunst kurz lachen lampe land lang laufen laut leben legen lehrer leicht leise lernen lesen licht lieb lied liegen links lippe loch lohn luft lustig machen mann markt maus meer mehl mein meist mensch messer milch mit monat mond morgen mund musik mut nacht nadel nah name nase nass nebel neben nehmen nein nett neu nicht nie noch nord nuss ober obst ofen oft ohr oma onkel opa ort paar papier park pferd pfad pflanze pilz platz preis punkt quelle rad rand rasen rat rauch raum rechts regen reich reise reiten richtig ring rock rose rot rund ruhe saft sache sagen salz sand satt sauber schaf schiff schlaf schloss schnee schon schrank schuh schule schwarz see sehen sehr seide seil sein seite sicher sieben silber singen sitzen sofort sohn sommer sonne spiel spitz sprache stadt stark stein stern stimme stock stolz strand strasse stuhl stunde suchen tag tal tanz tasche tasse tat tauchen tee teil tier tisch tochter tod topf tor tragen traum treffen treppe trinken tuch turm uhr und uns unter urlaub vater vogel voll vor wach wagen wahl wald wand wann warm warten wasser weg weich weil wein weiss weit welt wenn wer werden wetter wichtig wie wild wind winter wir wissen witz wo woche wolke wolle wort wunder wurm zahl zahn zart zaun zehn zeit zelt ziege ziel zimmer zitrone zoo zucker zug zum zunge zwei zwerg ja da als lag gas hals saal glas lass half fass falls kalk fad jah kajak hass sah sag oel ölfass spät käse bär kälte mädchen träumen wäre älter öffnen hören böse könig körper löffel möbel schön fröhlich für über müde küche kühl lügen müssen fünf grün hübsch tür brücke glück früh mühe ärger äpfel ändern öfter öde`.split(/\s+/).filter(w=>/^[a-zäöü]+$/.test(w));
+const SENT=['Der Hund läuft schnell durch den Garten','Im Wald wohnt ein kleiner Zwerg','Die Sonne scheint hell am Himmel','Wir lesen heute ein spannendes Buch','Mein Vater kauft frisches Brot und Käse','Der Ritter reitet über die alte Brücke','Am Abend leuchten viele Sterne','Die Katze schläft auf dem warmen Sofa','Im Winter fällt oft tiefer Schnee','Ein starker Wind weht über das Feld','Meine Schwester spielt gern Klavier','Der Bäcker backt jeden Morgen frische Brötchen','Nach der Schule gehen wir zum See','Das Wasser im Fluss ist klar und kalt','Der kleine Vogel singt ein fröhliches Lied','Franz jagt im komplett verwahrlosten Taxi quer durch Bayern'];
+const LESSONS=[
+ {k:'fj',t:'Grundstellung der Zeigefinger'},{k:'dk',t:'Mittelfinger'},{k:'sl',t:'Ringfinger'},{k:'aö',t:'Kleiner Finger'},{k:'gh',t:'Zeigefinger zur Mitte'},{k:'ä',t:'Grundreihe komplett'},
+ {k:'ei',t:'Mittelfinger oben'},{k:'ru',t:'Zeigefinger oben'},{k:'tz',t:'Zeigefinger oben'},{k:'wo',t:'Ringfinger oben'},{k:'pü',t:'Kleiner Finger oben'},{k:'qy',t:'Linker kleiner Finger'},
+ {k:'nm',t:'Zeigefinger unten'},{k:'bv',t:'Zeigefinger unten'},{k:'cx',t:'Mittel- und Ringfinger unten'},
+ {k:'',t:'Großbuchstaben'},{k:'',t:'Wörter'},{k:'',t:'Sätze'}];
+const ALLK='asdfghjklöäqwertzuiopüyxcvbnm';
+const lesKnown=id=>id>=15?ALLK:LESSONS.slice(0,id+1).map(l=>l.k).join('');
+const lesName=i=>LESSONS[i].k?[...LESSONS[i].k].map(c=>c.toUpperCase()).join(' und '):LESSONS[i].t;
+const lesTarget=id=>Math.min(150,60+id*5);
+function packLines(ws,max=30){const out=[];let cur='';for(const w of ws){if(cur&&(cur+' '+w).length>max){out.push(cur);cur=w}else cur=cur?cur+' '+w:w}if(cur)out.push(cur);return out}
+function lesText(id){
+ const L=LESSONS[id],r=rng(4000+id*31),pick=a=>a[r()*a.length|0],known=lesKnown(id),fresh=L.k;
+ if(id===17){const s=[...SENT];return Array.from({length:7},()=>s.splice(r()*s.length|0,1)[0])}
+ const pool=WORDS.filter(w=>[...w].every(c=>known.includes(c)));
+ const cap=w=>w[0].toUpperCase()+w.slice(1);
+ const many=(src,n)=>{const o=[];for(let i=0;i<n;i++){let w=pick(src),t=0;while(w===o[o.length-1]&&t++<5)w=pick(src);o.push(w)}return o};
+ if(id===15)return packLines(many(pool.filter(w=>w.length>=3).map(cap),26));
+ if(id===16)return packLines(many(pool.filter(w=>w.length>=4),30));
+ const fk=[...fresh],kk=[...known].slice(-5);
+ const dw=()=>{const n=2+(r()*3|0);let w='';for(let i=0;i<n;i++)w+=pick(i%2?kk:fk);return w};
+ const hm=[...'asdfjklö'].filter(c=>known.includes(c)),mp=id<6?[...known]:[...fk,...fk,...hm];
+ const mw=()=>{const n=3+(r()*3|0);let w='';for(let i=0;i<n;i++)w+=pick(mp);if(![...w].some(c=>fresh.includes(c)))w=w.slice(0,-1)+pick(fk);return w};
+ const fp=pool.filter(w=>[...w].some(c=>fresh.includes(c)));
+ const nD=id<6?16:4,nM=id<6?14:6,nR=id<3?0:id<6?10:24;
+ const src=fp.length>=4?fp:pool;
+ const ws=[...Array.from({length:nD},dw),...Array.from({length:nM},mw),...(nR&&src.length?many(src,nR):[])];
+ return packLines(ws);
+}
+let LS=null;
+function drawLessons(){
+ const done=Object.keys(SAVE.les||{}).length;
+ $('lesmenu').innerHTML=`<div class="shead"><h3>Tipp-Lektionen</h3><b>${done}/${LESSONS.length}</b></div><p class="note" style="margin:4px 0 0">Lerne das 10-Finger-System Schritt für Schritt wie bei Tipp10. Nur Buchstaben, ohne Zahlen und Sonderzeichen. Für jeden neuen Stern gibt es 15 Gold.</p>
+ <div class="lesgrid">${LESSONS.map((l,i)=>{const b=(SAVE.les||{})[i];return `<button class="les-t" data-l="${i}"><small>Lektion ${i+1}</small><b>${esc(l.k?[...l.k].map(c=>c.toUpperCase()).join(' '):l.t)}</b><span class="stars">${b?'★'.repeat(b.s)+'☆'.repeat(3-b.s):'☆☆☆'}</span><small>${b?`${b.spm} A/min · ${b.acc}%`:esc(l.k?l.t:'Alle Buchstaben')}</small></button>`}).join('')}</div>`;
+ $('lesmenu').querySelectorAll('[data-l]').forEach(bt=>bt.onclick=()=>startLesson(+bt.dataset.l));
+}
+function startLesson(id){
+ if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+ if(ac&&ac.state==='suspended')ac.resume();
+ endGame();clearPreview();
+ const lines=lesText(id);
+ LS={id,lines,known:lesKnown(id),fresh:LESSONS[id].k,li:0,ci:0,ok:0,err:0,t:0,last:0,started:false,bad:false,done:false,total:lines.join('').length};
+ mode='les';$('menu').style.display='none';$('stage').style.display='none';$('les').classList.add('on');$('flee').hidden=false;
+ ['hudl','hudr','ult'].forEach(i=>$(i).hidden=true);
+ $('ltitle').textContent=`Lektion ${id+1}: ${lesName(id)}`;
+ $('lsub').textContent=(LESSONS[id].k?`Neue Tasten: ${[...LESSONS[id].k].map(c=>c.toUpperCase()).join(' ')} · `:'')+'Esc = zurück';
+ drawKb($('lkb'));renderLes();lesHint();focusLes();window.scrollTo(0,0);
+}
+function focusLes(){try{$('ltrap').focus({preventScroll:true})}catch(e){}}
+function renderLes(){
+ const L=LS,ls=L.lines;
+ $('ltext').innerHTML=[L.li-1,L.li,L.li+1].filter(i=>i>=0&&i<ls.length).map(i=>{const s=ls[i];
+  if(i<L.li)return `<div class="ln done">${esc(s)}</div>`;
+  if(i>L.li)return `<div class="ln">${esc(s)}</div>`;
+  const c=s[L.ci]===' '?'\u00a0':s[L.ci];
+  return `<div class="ln cur"><span class="ok">${esc(s.slice(0,L.ci))}</span><span class="cu${L.bad?' bad':''}">${esc(c)}</span>${esc(s.slice(L.ci+1))}</div>`}).join('');
+ const typed=ls.slice(0,L.li).join('').length+L.ci;
+ $('lbari').style.width=(typed/L.total*100)+'%';
+ const min=L.t/60,acc=L.ok+L.err?Math.round(L.ok/(L.ok+L.err)*100):100;
+ $('lstats').textContent=`${min>.03?Math.round(L.ok/min):0} Anschläge/min · ${acc}% · ${L.err} Fehler`;
+}
+function lesHint(){
+ const L=LS;if(!L||L.done)return;
+ KB.querySelectorAll('.k').forEach(e=>{const k=e.dataset.k||'';e.classList.remove('on','opt');e.classList.toggle('lit',k.length===1&&L.known.includes(k));e.classList.toggle('new',k.length===1&&L.fresh.includes(k))});
+ const ch=L.lines[L.li][L.ci],base=ch.toLowerCase(),f=markKey(ch,'on'),up=ch!==base;
+ $('lhint').textContent=f?`${ch===' '?'Leertaste':ch.toUpperCase()} – ${FN[f]}`+(up?` + Shift mit dem ${f[0]==='L'?'rechten':'linken'} kleinen Finger`:''):'Nächste Taste: '+ch;
+}
+function pressLes(ch){
+ const L=LS;if(!L||L.done)return;
+ const line=L.lines[L.li],want=line[L.ci],now=performance.now();
+ if(L.started){const d=Math.min(2000,now-L.last)/1000;L.t+=d;SAVE.typeSec=(SAVE.typeSec||0)+d;typeAcc+=d}
+ L.started=true;L.last=now;SAVE.keys=(SAVE.keys||0)+1;
+ if(ch===want){L.ok++;L.ci++;L.bad=false;tone(520,.04);
+  if(L.ci>=line.length){L.li++;L.ci=0;if(L.li>=L.lines.length){renderLes();return finishLes()}}}
+ else{L.err++;L.bad=true;tone(110,.12,'sawtooth',.05)}
+ if(typeAcc>=5){typeAcc=0;store(600)}
+ renderLes();lesHint();
+}
+function finishLes(){
+ const L=LS;L.done=true;
+ const min=Math.max(L.t/60,.01),spm=Math.round(L.ok/min),acc=Math.round(L.ok/Math.max(1,L.ok+L.err)*100);
+ const tgt=lesTarget(L.id),s=acc>=97&&spm>=tgt?3:acc>=92?2:1;
+ const old=SAVE.les[L.id]||{s:0,spm:0,acc:0},gain=Math.max(0,s-(old.s||0))*15;
+ SAVE.les[L.id]={s:Math.max(s,old.s||0),spm:Math.max(spm,old.spm||0),acc:Math.max(acc,old.acc||0)};
+ SAVE.gold+=gain;store();
+ tone(523,.15,'triangle',.08);setTimeout(()=>tone(659,.15,'triangle',.08),150);setTimeout(()=>tone(784,.4,'triangle',.08),300);
+ const last=L.id>=LESSONS.length-1;
+ setTimeout(()=>{if(mode!=='les'||LS!==L)return;dialog(`<h2>Lektion geschafft!</h2><p>${esc(lesName(L.id))}</p><div class="big">${'★'.repeat(s)+'☆'.repeat(3-s)}</div>
+ <dl><dt>Anschläge pro Minute</dt><dd>${spm}</dd><dt>Genauigkeit</dt><dd>${acc}%</dd><dt>Fehler</dt><dd>${L.err}</dd><dt>Zeit</dt><dd>${fmtDur(L.t)}</dd><dt>Gold</dt><dd>${gain?'+'+gain:'0'}</dd></dl>
+ <p style="font-size:14px">3 Sterne: mindestens 97% Genauigkeit und ${tgt} Anschläge/min. Für jeden neuen Stern gibt es 15 Gold.</p>
+ <div class="acts">${!last?'<button class="btn main" data-a="lnext">Nächste Lektion</button>':''}<button class="btn" data-a="lagain">Nochmal</button><button class="btn" data-a="map">Zur Karte</button></div>`)},500);
+}
 
 /* ---------- Eingabe ---------- */
 const trap=$('trap');
@@ -853,13 +1017,17 @@ function focusTrap(){try{trap.focus({preventScroll:true})}catch(e){}}
 stage.addEventListener('click',()=>{if(mode==='game')focusTrap()});
 $('ultbtn').onclick=e=>{e.stopPropagation();ultimate();focusTrap()};
 document.addEventListener('keydown',e=>{
- if($('ov').classList.contains('on')||mode!=='game')return;
+ if($('ov').classList.contains('on'))return;
+ if(mode==='les'){if(e.key==='Escape')return toMenu();if(e.key.length===1&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();pressLes(e.key)}else if(e.key==='Backspace'||e.key==='Enter')e.preventDefault();return}
+ if(mode!=='game')return;
  if(e.key==='Escape')return toMenu();
  if(e.key==='Enter'){e.preventDefault();return ultimate()}
  if(e.key==='Backspace'){e.preventDefault();return}
  if(e.key.length===1&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();press(e.key)}
 });
 trap.addEventListener('input',()=>{const v=trap.value;trap.value='';for(const ch of v)press(ch)});
+$('ltrap').addEventListener('input',()=>{const t=$('ltrap'),v=t.value;t.value='';for(const ch of v)pressLes(ch)});
+$('lbox').addEventListener('click',()=>{if(mode==='les')focusLes()});
 
 /* ---------- Schleife ---------- */
 function resize(){const r=stage.getBoundingClientRect();if(!r.width)return;renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.fov=camera.aspect<1?70:52;camera.updateProjectionMatrix()}
@@ -867,6 +1035,7 @@ const ro=new ResizeObserver(resize);ro.observe(stage);resize();
 const clock=new T3.Clock();let TT=0;const look=new T3.Vector3();
 function frame(){
  requestAnimationFrame(frame);
+ if(mode==='les')return;
  const dt=Math.min(.05,clock.getDelta());TT+=dt;
  if(dust){const a=dust.geometry.attributes.position.array;for(let k=0;k<dustV.length;k++){if(dust.userData.lava){a[k*3+1]+=dustV[k]*dt*1.5;if(a[k*3+1]>8)a[k*3+1]=0}else{a[k*3+1]+=Math.sin(TT*dustV[k]*2+k)*dt*.25;a[k*3]+=Math.cos(TT*.5+k)*dt*.1}}dust.geometry.attributes.position.needsUpdate=true}
  hero.upd(dt,TT);
@@ -922,7 +1091,7 @@ $('authform').onsubmit=async ev=>{
  $('authsubmit').disabled=false;
 };
 $('logout').onclick=async()=>{
- if(mode==='game')toMenu();
+ if(mode!=='menu')toMenu();
  await flushSave();
  await fetch('/api/logout',{method:'POST'}).catch(()=>{});
  AUTH={user:null};applySave(null);
