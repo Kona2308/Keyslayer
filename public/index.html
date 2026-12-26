@@ -53,6 +53,7 @@ body.app{height:100vh;overflow:hidden}
 .app .card{min-height:220px}
 .app #arms .ups{grid-template-columns:repeat(2,1fr)}
 .app .ups{grid-template-columns:repeat(3,1fr)}
+.app #shop .up .btn{white-space:normal;max-width:45%}
 </style>
 <style>.dl{display:inline-flex;align-items:center;text-decoration:none}.app .dl{display:none}</style>
 </head>
@@ -1033,6 +1034,53 @@ function drawMenu(){
   return `<div class="up"><div><b>${u.n}</b> <small>Stufe ${l}/${u.max}</small><p>${u.now(l)}</p></div><button class="btn${can?' main':''}" data-u="${u.id}" ${can?'':'disabled'}>${mx?'Maximum':`${typeof u.step==='function'?u.step(l):u.step} · ${cost} Gold`}</button></div>`}).join('')}</div>
   <p class="note">Gold gibt es in jedem Kampf, auch wenn du fällst. Perfekte Wörter, Elite-Monster, Truhen, Konter und Bosse bringen mehr.</p>`;
  $('shop').querySelectorAll('[data-u]').forEach(bt=>bt.onclick=()=>purchase(bt.dataset.u));
+}
+function clearPreview(){if(prevBoss){scene.remove(prevBoss.g);disposeTree(prevBoss.g);prevBoss=null}}
+function preview(i){
+ if(mode!=='menu')return;buildWorld(i);clearPreview();const c=CH[i];prevBoss=B[c.boss].b();prevBoss.g.position.set(0,0,-20);scene.add(prevBoss.g);
+ $('prev').innerHTML=`<small>Kapitel ${i+1} · Boss</small>${esc(B[c.boss].n)}`;
+}
+function toMenu(){if(LS){store();LS=null}$('les').classList.remove('on');$('stage').style.display='';bank();endGame();mode='menu';$('play').classList.remove('on');$('menu').style.display='';$('flee').hidden=true;$('ov').classList.remove('on');
+ ['hudl','hudr','ult'].forEach(id=>$(id).hidden=true);$('boss').classList.remove('on');hero.glow=0;drawMenu();preview(Math.min(SAVE.u,CH.length-1))}
+$('flee').onclick=toMenu;
+
+/* ---------- Tipp-Lektionen (wie bei Tipp10, nur Buchstaben) ---------- */
+const WORDS=`alle also aber alt arm auch aus bad bald band bank baum bein berg bett bild bis blau blut boot brot bruder buch bunt dach dank dann das dass dein dem den denn der dich dick die dies dir dorf drei dunkel durch eben eigen eine einen eis eisen eltern ende erde erst esel essen etwa euch fach fahren fall farbe fast fehler feld fell fels fenster fest feuer finden fisch flach fleisch fluss form frau frei freund frisch froh frucht ganz garten gast geben gehen geld gelb gern gras haar haben halb hall halten hand hart hase haus heiss helfen hell herr herz heute hier hilfe himmel hoch hof holen holz hose hund hunger hut ich idee igel immer ist jagd jahr jeder jetzt jung kalt kamm kann karte katze kaufen kein kerze kind kirche klar klein klug knie koch kopf korb kraft krank kuchen kuh kunst kurz lachen lampe land lang laufen laut leben legen lehrer leicht leise lernen lesen licht lieb lied liegen links lippe loch lohn luft lustig machen mann markt maus meer mehl mein meist mensch messer milch mit monat mond morgen mund musik mut nacht nadel nah name nase nass nebel neben nehmen nein nett neu nicht nie noch nord nuss ober obst ofen oft ohr oma onkel opa ort paar papier park pferd pfad pflanze pilz platz preis punkt quelle rad rand rasen rat rauch raum rechts regen reich reise reiten richtig ring rock rose rot rund ruhe saft sache sagen salz sand satt sauber schaf schiff schlaf schloss schnee schon schrank schuh schule schwarz see sehen sehr seide seil sein seite sicher sieben silber singen sitzen sofort sohn sommer sonne spiel spitz sprache stadt stark stein stern stimme stock stolz strand strasse stuhl stunde suchen tag tal tanz tasche tasse tat tauchen tee teil tier tisch tochter tod topf tor tragen traum treffen treppe trinken tuch turm uhr und uns unter urlaub vater vogel voll vor wach wagen wahl wald wand wann warm warten wasser weg weich weil wein weiss weit welt wenn wer werden wetter wichtig wie wild wind winter wir wissen witz wo woche wolke wolle wort wunder wurm zahl zahn zart zaun zehn zeit zelt ziege ziel zimmer zitrone zoo zucker zug zum zunge zwei zwerg ja da als lag gas hals saal glas lass half fass falls kalk fad jah kajak hass sah sag oel ölfass spät käse bär kälte mädchen träumen wäre älter öffnen hören böse könig körper löffel möbel schön fröhlich für über müde küche kühl lügen müssen fünf grün hübsch tür brücke glück früh mühe ärger äpfel ändern öfter öde`.split(/\s+/).filter(w=>/^[a-zäöü]+$/.test(w));
+const SENT=['Der Hund läuft schnell durch den Garten','Im Wald wohnt ein kleiner Zwerg','Die Sonne scheint hell am Himmel','Wir lesen heute ein spannendes Buch','Mein Vater kauft frisches Brot und Käse','Der Ritter reitet über die alte Brücke','Am Abend leuchten viele Sterne','Die Katze schläft auf dem warmen Sofa','Im Winter fällt oft tiefer Schnee','Ein starker Wind weht über das Feld','Meine Schwester spielt gern Klavier','Der Bäcker backt jeden Morgen frische Brötchen','Nach der Schule gehen wir zum See','Das Wasser im Fluss ist klar und kalt','Der kleine Vogel singt ein fröhliches Lied','Franz jagt im komplett verwahrlosten Taxi quer durch Bayern'];
+const LESSONS=[
+ {k:'fj',t:'Grundstellung der Zeigefinger'},{k:'dk',t:'Mittelfinger'},{k:'sl',t:'Ringfinger'},{k:'aö',t:'Kleiner Finger'},{k:'gh',t:'Zeigefinger zur Mitte'},{k:'ä',t:'Grundreihe komplett'},
+ {k:'ei',t:'Mittelfinger oben'},{k:'ru',t:'Zeigefinger oben'},{k:'tz',t:'Zeigefinger oben'},{k:'wo',t:'Ringfinger oben'},{k:'pü',t:'Kleiner Finger oben'},{k:'qy',t:'Linker kleiner Finger'},
+ {k:'nm',t:'Zeigefinger unten'},{k:'bv',t:'Zeigefinger unten'},{k:'cx',t:'Mittel- und Ringfinger unten'},
+ {k:'',t:'Großbuchstaben'},{k:'',t:'Wörter'},{k:'',t:'Sätze'}];
+const ALLK='asdfghjklöäqwertzuiopüyxcvbnm';
+const lesKnown=id=>id>=15?ALLK:LESSONS.slice(0,id+1).map(l=>l.k).join('');
+const lesName=i=>LESSONS[i].k?[...LESSONS[i].k].map(c=>c.toUpperCase()).join(' und '):LESSONS[i].t;
+const lesTarget=id=>Math.min(150,60+id*5);
+function packLines(ws,max=30){const out=[];let cur='';for(const w of ws){if(cur&&(cur+' '+w).length>max){out.push(cur);cur=w}else cur=cur?cur+' '+w:w}if(cur)out.push(cur);return out}
+function lesText(id){
+ const L=LESSONS[id],r=rng(4000+id*31),pick=a=>a[r()*a.length|0],known=lesKnown(id),fresh=L.k;
+ if(id===17){const s=[...SENT];return Array.from({length:7},()=>s.splice(r()*s.length|0,1)[0])}
+ const pool=WORDS.filter(w=>[...w].every(c=>known.includes(c)));
+ const cap=w=>w[0].toUpperCase()+w.slice(1);
+ const many=(src,n)=>{const o=[];for(let i=0;i<n;i++){let w=pick(src),t=0;while(w===o[o.length-1]&&t++<5)w=pick(src);o.push(w)}return o};
+ if(id===15)return packLines(many(pool.filter(w=>w.length>=3).map(cap),26));
+ if(id===16)return packLines(many(pool.filter(w=>w.length>=4),30));
+ const fk=[...fresh],kk=[...known].slice(-5);
+ const dw=()=>{const n=2+(r()*3|0);let w='';for(let i=0;i<n;i++)w+=pick(i%2?kk:fk);return w};
+ const hm=[...'asdfjklö'].filter(c=>known.includes(c)),mp=id<6?[...known]:[...fk,...fk,...hm];
+ const mw=()=>{const n=3+(r()*3|0);let w='';for(let i=0;i<n;i++)w+=pick(mp);if(![...w].some(c=>fresh.includes(c)))w=w.slice(0,-1)+pick(fk);return w};
+ const fp=pool.filter(w=>[...w].some(c=>fresh.includes(c)));
+ const nD=id<6?16:4,nM=id<6?14:6,nR=id<3?0:id<6?10:24;
+ const src=fp.length>=4?fp:pool;
+ const ws=[...Array.from({length:nD},dw),...Array.from({length:nM},mw),...(nR&&src.length?many(src,nR):[])];
+ return packLines(ws);
+}
+let LS=null;
+function drawLessons(){
+ const done=Object.keys(SAVE.les||{}).length;
+ $('lesmenu').innerHTML=`<div class="shead"><h3>Tipp-Lektionen</h3><b>${done}/${LESSONS.length}</b></div><p class="note" style="margin:4px 0 0">Lerne das 10-Finger-System Schritt für Schritt wie bei Tipp10. Nur Buchstaben, ohne Zahlen und Sonderzeichen. Für jeden neuen Stern gibt es 15 Gold.</p>
+ <div class="lesgrid">${LESSONS.map((l,i)=>{const b=(SAVE.les||{})[i];return `<button class="les-t" data-l="${i}"><small>Lektion ${i+1}</small><b>${esc(l.k?[...l.k].map(c=>c.toUpperCase()).join(' '):l.t)}</b><span class="stars">${b?'★'.repeat(b.s)+'☆'.repeat(3-b.s):'☆☆☆'}</span><small>${b?`${b.spm} A/min · ${b.acc}%`:esc(l.k?l.t:'Alle Buchstaben')}</small></button>`}).join('')}</div>`;
+ $('lesmenu').querySelectorAll('[data-l]').forEach(bt=>bt.onclick=()=>startLesson(+bt.dataset.l));
 }
 function startLesson(id){
  if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}
