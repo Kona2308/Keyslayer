@@ -1,4 +1,5 @@
 // Keyslayer – Cloudflare Worker (gleiche API wie server.js, aber mit D1 statt SQLite-Datei)
+import { buy, finish, protect } from './eco.js';
 const MAX_LV = { hp: 5, ult: 4, sh: 3, slow: 3, gold: 3, err: 3, score: 4, combo: 3, start: 3, heal: 3, rez: 2, luck: 3, rune: 3, konter: 3 };
 const SESSION_MS = 1000 * 60 * 60 * 24 * 30;
 const enc = new TextEncoder();
@@ -14,7 +15,8 @@ function init(db) {
       db.prepare(`CREATE TABLE IF NOT EXISTS sessions (
         id TEXT PRIMARY KEY, user_id INTEGER NOT NULL, exp INTEGER NOT NULL)`),
       db.prepare(`CREATE TABLE IF NOT EXISTS fails (
-        name TEXT PRIMARY KEY, n INTEGER NOT NULL, until INTEGER NOT NULL)`)
+        name TEXT PRIMARY KEY, n INTEGER NOT NULL, until INTEGER NOT NULL)`),
+      db.prepare(`CREATE TABLE IF NOT EXISTS runs (user_id INTEGER PRIMARY KEY, id TEXT NOT NULL, t INTEGER NOT NULL)`)
     ]).catch((e) => { ready = null; throw e; });
   }
   return ready;
@@ -174,9 +176,30 @@ export default {
         const row = await sessionUser(db, req);
         if (!row) return json(401, { error: 'Bitte erneut anmelden.' });
         const body = await readBody(req);
-        const save = cleanSave(body.save);
+        const save = protect(cleanSave(body.save), cleanSave(JSON.parse(row.save)));
         await db.prepare('UPDATE users SET save = ? WHERE id = ?').bind(JSON.stringify(save), row.id).run();
         return json(200, { ok: true, save });
+      }
+
+      if (['/api/buy', '/api/run/start', '/api/run/end'].includes(path) && req.method === 'POST') {
+        const row = await sessionUser(db, req);
+        if (!row) return json(401, { error: 'Bitte erneut anmelden.' });
+        const body = await readBody(req);
+        if (path === '/api/run/start') {
+          const run = crypto.randomUUID();
+          await db.prepare('INSERT OR REPLACE INTO runs (user_id, id, t) VALUES (?, ?, ?)').bind(row.id, run, Date.now()).run();
+          return json(200, { run });
+        }
+        const save = cleanSave(JSON.parse(row.save));
+        if (path === '/api/buy') {
+          if (!buy(save, String(body.id))) return json(400, { error: 'Nicht genug Gold.' });
+        } else {
+          const run = await db.prepare('DELETE FROM runs WHERE user_id = ? AND id = ? RETURNING t').bind(row.id, String(body.run)).first();
+          if (!run) return json(409, { error: 'Runde ungültig.' });
+          finish(save, (Date.now() - run.t) / 1000, body);
+        }
+        await db.prepare('UPDATE users SET save = ? WHERE id = ?').bind(JSON.stringify(save), row.id).run();
+        return json(200, { save });
       }
 
       if (path === '/api/register' && req.method === 'POST') {
@@ -188,7 +211,7 @@ export default {
         if (await isLocked(db, name)) return json(429, { error: 'Zu viele Versuche. Warte ein paar Minuten.' });
         const salt = crypto.getRandomValues(new Uint8Array(16));
         const hash = await hashPass(password, salt);
-        const save = cleanSave(body.save);
+        const save = cleanSave({});
         try {
           const info = await db.prepare('INSERT INTO users (name, salt, hash, save, created) VALUES (?, ?, ?, ?, ?)')
             .bind(name, toHex(salt), toHex(hash), JSON.stringify(save), Date.now()).run();

@@ -5,6 +5,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { buy, finish, protect } from './eco.js';
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const IS_RENDER = process.env.RENDER === 'true';
 const DATA = IS_RENDER ? '/opt/render/project/src/data' : join(ROOT, 'data');
@@ -31,6 +32,7 @@ db.exec(`
     user_id INTEGER NOT NULL,
     exp INTEGER NOT NULL
   );
+  CREATE TABLE IF NOT EXISTS runs (user_id INTEGER PRIMARY KEY, id TEXT NOT NULL, t INTEGER NOT NULL);
 `);
 
 const fails = new Map();
@@ -246,9 +248,30 @@ const server = createServer(async (req, res) => {
       const row = sessionUser(req);
       if (!row) return send(res, 401, { error: 'Bitte erneut anmelden.' });
       const body = await readBody(req);
-      const save = cleanSave(body.save);
+      const save = protect(cleanSave(body.save), cleanSave(JSON.parse(row.save)));
       db.prepare('UPDATE users SET save = ? WHERE id = ?').run(JSON.stringify(save), row.id);
       return send(res, 200, { ok: true, save });
+    }
+
+    if (['/api/buy', '/api/run/start', '/api/run/end'].includes(path) && req.method === 'POST') {
+      const row = sessionUser(req);
+      if (!row) return send(res, 401, { error: 'Bitte erneut anmelden.' });
+      const body = await readBody(req);
+      if (path === '/api/run/start') {
+        const run = randomBytes(16).toString('hex');
+        db.prepare('INSERT OR REPLACE INTO runs (user_id, id, t) VALUES (?, ?, ?)').run(row.id, run, Date.now());
+        return send(res, 200, { run });
+      }
+      const save = cleanSave(JSON.parse(row.save));
+      if (path === '/api/buy') {
+        if (!buy(save, String(body.id))) return send(res, 400, { error: 'Nicht genug Gold.' });
+      } else {
+        const run = db.prepare('DELETE FROM runs WHERE user_id = ? AND id = ? RETURNING t').get(row.id, String(body.run));
+        if (!run) return send(res, 409, { error: 'Runde ungültig.' });
+        finish(save, (Date.now() - run.t) / 1000, body);
+      }
+      db.prepare('UPDATE users SET save = ? WHERE id = ?').run(JSON.stringify(save), row.id);
+      return send(res, 200, { save });
     }
 
     if (path === '/api/register' && req.method === 'POST') {
@@ -260,7 +283,7 @@ const server = createServer(async (req, res) => {
       if (locked(name)) return send(res, 429, { error: 'Zu viele Versuche. Warte ein paar Minuten.' });
       const salt = randomBytes(16);
       const hash = hashPass(password, salt);
-      const save = cleanSave(body.save);
+      const save = blankSave();
       try {
         const info = db.prepare(
           'INSERT INTO users (name, salt, hash, save, created) VALUES (?, ?, ?, ?, ?)'
