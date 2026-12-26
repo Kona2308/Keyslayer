@@ -9,7 +9,7 @@ const ROOT = dirname(fileURLToPath(import.meta.url));
 const IS_RENDER = process.env.RENDER === 'true';
 const DATA = IS_RENDER ? '/opt/render/project/src/data' : join(ROOT, 'data');
 const PORT = Number(process.env.PORT) || (IS_RENDER ? 10000 : 8787);
-const MAX_LV = { hp: 5, ult: 4, sh: 3, slow: 3, gold: 3 };
+const MAX_LV = { hp: 5, ult: 4, sh: 3, slow: 3, gold: 3, err: 3, score: 4, combo: 3, start: 3, heal: 3, rez: 2, luck: 3, rune: 3, konter: 3 };
 
 mkdirSync(DATA, { recursive: true });
 const secretPath = join(DATA, 'secret.key');
@@ -61,9 +61,25 @@ function cleanSave(raw) {
       score: clampInt(row.score, 1e9)
     };
   }
+  const les = {};
+  const srcL = src.les && typeof src.les === 'object' ? src.les : {};
+  for (const k of Object.keys(srcL)) {
+    if (!/^\d{1,2}$/.test(k) || Number(k) >= 40) continue;
+    const row = srcL[k];
+    if (!row || typeof row !== 'object') continue;
+    les[k] = { s: clampInt(row.s, 3), spm: clampInt(row.spm, 2000), acc: clampInt(row.acc, 100) };
+  }
   const arena = src.arena && typeof src.arena === 'object' ? src.arena : {};
   const typeSec = Number(src.typeSec);
+  const w = ['glock','uzi','shotgun','ak','awp','mini','laser'].filter((id) => Array.isArray(src.w) && src.w.includes(id));
+  const eq = w.includes(src.eq) ? src.eq : 'schwert';
+  const days = {};
+  const srcD = src.days && typeof src.days === 'object' ? src.days : {};
+  for (const k of Object.keys(srcD).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k)).sort().slice(-70)) {
+    days[k] = { s: Math.min(86400, Math.max(0, Number(srcD[k]?.s) || 0)), k: clampInt(srcD[k]?.k, 1e7) };
+  }
   return {
+    w, eq, days,
     u: clampInt(src.u, 3),
     b,
     up,
@@ -73,7 +89,8 @@ function cleanSave(raw) {
       wave: clampInt(arena.wave, 100_000)
     },
     typeSec: Number.isFinite(typeSec) ? Math.max(0, Math.min(60 * 60 * 24 * 365 * 20, typeSec)) : 0,
-    keys: clampInt(src.keys, 1e12)
+    keys: clampInt(src.keys, 1e12),
+    les
   };
 }
 

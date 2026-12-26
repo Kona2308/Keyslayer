@@ -51,7 +51,15 @@ function cleanSave(raw) {
   }
   const arena = src.arena && typeof src.arena === 'object' ? src.arena : {};
   const typeSec = Number(src.typeSec);
+  const w = ['glock','uzi','shotgun','ak','awp','mini','laser'].filter((id) => Array.isArray(src.w) && src.w.includes(id));
+  const eq = w.includes(src.eq) ? src.eq : 'schwert';
+  const days = {};
+  const srcD = src.days && typeof src.days === 'object' ? src.days : {};
+  for (const k of Object.keys(srcD).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k)).sort().slice(-70)) {
+    days[k] = { s: Math.min(86400, Math.max(0, Number(srcD[k]?.s) || 0)), k: clampInt(srcD[k]?.k, 1e7) };
+  }
   return {
+    w, eq, days,
     u: clampInt(src.u, 3), b, up,
     gold: clampInt(src.gold, 10_000_000),
     arena: { score: clampInt(arena.score, 1e9), wave: clampInt(arena.wave, 100_000) },
