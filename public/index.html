@@ -51,9 +51,8 @@ body.app{height:100vh;overflow:hidden}
 #pages .imp{border:0;margin:0}
 .app #cards{grid-template-columns:repeat(3,1fr)}
 .app .card{min-height:220px}
-.app #arms .ups{grid-template-columns:repeat(2,1fr)}
-.app .ups{grid-template-columns:repeat(3,1fr)}
-.app #shop .up .btn{white-space:normal;max-width:45%}
+.app #arms .ups{grid-template-columns:repeat(4,1fr)}
+.app .ups{grid-template-columns:repeat(5,1fr)}
 </style>
 <style>.dl{display:inline-flex;align-items:center;text-decoration:none}.app .dl{display:none}</style>
 </head>
@@ -159,7 +158,8 @@ body.app{height:100vh;overflow:hidden}
 .ups{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin-top:10px}
 .up{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#0f1e19;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .up p{margin:2px 0 0;color:var(--mute);font-size:14px}.up small{color:var(--mute)}
-.up .btn{white-space:nowrap;font-size:14px;padding:6px 12px}.up .btn[disabled]{opacity:.5;cursor:not-allowed}
+.up{flex-direction:column;align-items:stretch;text-align:center}.up .pix{align-self:center}
+.up .btn{margin-top:auto;font-size:14px;padding:6px 12px}.up .btn[disabled]{opacity:.5;cursor:not-allowed}
 .note{color:var(--mute);font-size:14px;margin:10px 0 0}
 .pix{width:68px;image-rendering:pixelated}
 .wk{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px;text-align:center}
@@ -653,7 +653,6 @@ const WP=[
  {id:'laser',n:'Runenlaser',dmg:25,cost:2500,col:0xc77dff,snd:[880,'sine'],art:['....kkkkkkk.....','..kkwwwwwwwkk...','.kwwvvvvvvwwwkkk','.kwvccccccccccck','.kwwvvvvvvwwwkkk','..kkwwkkkkkkk...','...kvvk.........','...kvk..........','...kkk..........']}];
 SAVE.w=SAVE.w||[];
 const curW=()=>WP.find(w=>w.id===SAVE.eq)||WP[0];
-const hits=word=>Math.max(1,Math.ceil(word.length*10/curW().dmg));
 function icon(w){const c=document.createElement('canvas');c.width=17;c.height=w.art.length;const x=c.getContext('2d');
  w.art.forEach((r,j)=>[...r].forEach((p,i)=>{if(PX[p]){x.fillStyle=PX[p];x.fillRect(i,j,1,1)}}));return c.toDataURL()}
 function voxels(w){const g=GRP(),geo=BOX(.1,.065,.065),mats={},h=w.art.length;
@@ -666,7 +665,7 @@ function equip3d(){const w=curW();if(gunId===w.id)return;gunId=w.id;
  else hero.tip=hero.swTip}
 function drawArms(){
  $('arms').innerHTML=`<div class="shead"><h3>Waffenkammer</h3><b>${SAVE.gold.toLocaleString('de-DE')} Gold</b></div><div class="ups">${WP.map(w=>{const own=!w.cost||SAVE.w.includes(w.id),on=curW()===w,can=own?!on:SAVE.gold>=w.cost;
-  return `<div class="up"><img class="pix" alt="" src="${icon(w)}"><div style="flex:1"><b>${w.n}</b><p>Schaden ${w.dmg} · 6er-Wort: ${Math.ceil(60/w.dmg)} Treffer</p></div><button class="btn${can?' main':''}" data-w="${w.id}" ${can?'':'disabled'}>${on?'Ausgerüstet':own?'Ausrüsten':w.cost+' Gold'}</button></div>`}).join('')}</div><p class="note">Mehr Schaden: Monster fallen, bevor das Wort fertig ist. Bosse und Konter musst du ganz tippen.</p>`;
+  return `<div class="up"><img class="pix" alt="" src="${icon(w)}"><div style="flex:1"><b>${w.n}</b><p>Schaden ${w.dmg}<br>+${(w.dmg-10)*10}% Trefferpunkte</p></div><button class="btn${can?' main':''}" data-w="${w.id}" ${can?'':'disabled'}>${on?'Ausgerüstet':own?'Ausrüsten':w.cost+' Gold'}</button></div>`}).join('')}</div><p class="note">Mehr Schaden: mehr Punkte pro Treffer und stärkerer Rückstoß. Jedes Wort tippst du ganz.</p>`;
  $('arms').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>purchase(b.dataset.w))}
 
 /* ---------- Wochenübersicht ---------- */
@@ -839,13 +838,13 @@ function press(ch){
 }
 function hit(e){
  const was=G.ult;
- G.ok++;track(0,1);SAVE.keys=(SAVE.keys||0)+1;G.combo++;G.best=Math.max(G.best,G.combo);addScore(10*mult());G.ult=Math.min(100,G.ult+1.6*(1+.2*lv('ult')));e.i++;
+ G.ok++;track(0,1);SAVE.keys=(SAVE.keys||0)+1;G.combo++;G.best=Math.max(G.best,G.combo);addScore(Math.round(curW().dmg*mult()));G.ult=Math.min(100,G.ult+1.6*(1+.2*lv('ult')));e.i++;
  bolt(e);hero.swing=1;tone(curW().snd[0]+e.i*8,.06,curW().snd[1]);
  if(G.combo===20){banner('Keyslayer erwacht!',900);tone(660,.15,'triangle',.08);setTimeout(()=>tone(990,.2,'triangle',.08),120)}
  if(G.combo%cstep()===0&&G.combo<=cstep()*3)banner(`Multiplikator x${mult()}`,700);
  if(G.ult>=100&&was<100){banner('Runensturm bereit – Enter!',1200);tone(784,.3,'triangle',.07)}
- if(!e.boss&&!e.static)e.z=Math.max(-50,e.z-.35);
- if(e.i>=(e.boss||e.k==='konter'?e.word.length:hits(e.word))){G.tgt=null;e.lab.classList.remove('tg');if(e.boss)segDone(e);else kill(e)}else setLab(e);
+ if(!e.boss&&!e.static)e.z=Math.max(-50,e.z-.35-(curW().dmg-10)*.1);
+ if(e.i>=e.word.length){G.tgt=null;e.lab.classList.remove('tg');if(e.boss)segDone(e);else kill(e)}else setLab(e);
  updHud();kbHint();
 }
 function miss(e){
