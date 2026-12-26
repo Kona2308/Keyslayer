@@ -1,0 +1,41 @@
+{
+  "name": "keyslayer-desktop",
+  "productName": "Keyslayer",
+  "version": "3.1.0",
+  "description": "Keyslayer Tipp-Spiel",
+  "author": "Konrad Anzinger, Nico Peham",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "45.8.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "at.keyslayer.app",
+    "files": [
+      "main.js",
+      "config.json",
+      "offline.html",
+      "build/icon.ico"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeader": "build/installerHeader.bmp",
+      "installerSidebar": "build/installerSidebar.bmp",
+      "uninstallerSidebar": "build/installerSidebar.bmp",
+      "language": "1031",
+      "artifactName": "Keyslayer-Setup-${version}.${ext}"
+    }
+  }
+}
