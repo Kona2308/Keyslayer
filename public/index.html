@@ -8,7 +8,7 @@
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#150c26">
-<meta name="claude:search" content="Keyslayer 3.0 ist ein 3D-Fantasy-Tippspiel zum Lernen des 10-Finger-Systems. Monster marschieren durch eine Low-Poly-Welt auf deinen Ritter zu; tippe den ersten Buchstaben, um eines anzuvisieren, und schieße Runenblitze mit jedem richtigen Buchstaben. Wellen, Elite-Monster, Power-up-Runen, Konter-Angriffe, eine Schmiede mit Upgrades, ein endloser Arena-Modus und Bosskämpfe in vier Kapiteln, mit farbiger QWERTZ-Tastatur als Fingerhilfe. Ähnlich wie ZType oder Typing of the Dead.">
+<meta name="claude:search" content="Keyslayer 3.1 ist ein 3D-Fantasy-Tippspiel zum Lernen des 10-Finger-Systems. Monster marschieren durch eine Low-Poly-Welt auf deinen Ritter zu; tippe den ersten Buchstaben, um eines anzuvisieren, und schieße Runenblitze mit jedem richtigen Buchstaben. Wellen, Elite-Monster, Power-up-Runen, Konter-Angriffe, eine Schmiede mit Upgrades, ein endloser Arena-Modus und Bosskämpfe in vier Kapiteln, mit farbiger QWERTZ-Tastatur als Fingerhilfe. Ähnlich wie ZType oder Typing of the Dead.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Alegreya:wght@700&family=Alegreya+Sans:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -41,10 +41,14 @@ button{font:inherit;cursor:pointer}
 .top p{margin:0;color:var(--mute)}
 .tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 .who{color:var(--gold);font-weight:700;font-size:14px}
+.who button{min-height:44px;background:none;border:0;padding:0 2px;color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.who button:focus-visible{outline:3px solid var(--gold)}
+#info .dlg{max-width:640px;max-height:90vh;overflow:auto;text-align:left}
+#info .how{border:0;padding:0;background:none;margin-bottom:14px}
 </style>
 <header class="top">
-  <div><h1>Key<span>slayer</span><small>3.0 · 3D</small></h1><p>Tipp richtig, schlag zu. Lerne das 10-Finger-System im Kampf.</p></div>
-  <div class="tools"><span class="who" id="who" hidden></span><button class="btn" id="logout" hidden>Abmelden</button><button class="btn" id="mute" aria-pressed="false">Ton: an</button><button class="btn" id="flee" hidden>Zur Karte</button></div>
+  <div><h1>Key<span>slayer</span><small>3.1 · 3D</small></h1><p>Tipp richtig, schlag zu. Lerne das 10-Finger-System im Kampf.</p></div>
+  <div class="tools"><span class="who" id="who" hidden><button type="button" id="whoName" aria-haspopup="dialog"></button> · <button type="button" id="whoTime" aria-haspopup="dialog"></button></span><button class="btn" id="logout" hidden>Abmelden</button><button class="btn" id="mute" aria-pressed="false">Ton: an</button><button class="btn" id="flee" hidden>Zur Karte</button></div>
 </header>
 
 <style>
@@ -139,8 +143,8 @@ button{font:inherit;cursor:pointer}
 <section id="menu" style="display:none">
   <div class="cards" id="cards"></div>
   <div class="how" id="lesmenu"></div>
-  <div class="how" id="acct"></div>
-  <div class="how" id="week"></div>
+  
+  
   <div class="how" id="arms"></div>
   <div class="how shop" id="shop"></div>
   <div class="how">
@@ -246,6 +250,11 @@ button{font:inherit;cursor:pointer}
 .err{color:var(--blood);font-weight:700;min-height:1.4em}
 </style>
 <div class="ov" id="ov"><div class="dlg" id="dlg"></div></div>
+<div class="ov" id="info" role="dialog" aria-modal="true"><div class="dlg">
+  <div class="how" id="acct" hidden></div>
+  <div class="how" id="week" hidden></div>
+  <button type="button" class="btn main" id="infox">Schließen</button>
+</div></div>
 <div class="ov on" id="auth">
   <form class="dlg" id="authform">
     <h2>Keyslayer</h2>
@@ -330,7 +339,7 @@ function applySave(s){
 function updateWho(){
  if(!AUTH.user){$('who').hidden=true;$('logout').hidden=true;return}
  $('who').hidden=false;$('logout').hidden=false;
- $('who').textContent=`${AUTH.user.name} · ${fmtDur(SAVE.typeSec)} getippt`;
+ $('whoName').textContent=AUTH.user.name;$('whoTime').textContent=`${fmtDur(SAVE.typeSec)} getippt`;
 }
 function store(wait){
  try{localStorage.setItem('runenklinge-v2',JSON.stringify(SAVE))}catch(e){}
@@ -349,7 +358,7 @@ async function flushSave(){
   const r=await fetch('/api/save',{method:'PUT',headers:{'Content-Type':'application/json'},body,keepalive:true});
   if(r.status===401){AUTH={user:null};showAuth('Sitzung abgelaufen. Bitte erneut anmelden.');}
   else if(!r.ok)throw new Error();
- }catch(e){if(AUTH.user)$('who').textContent=`${AUTH.user.name} · Speichern ausstehend`}
+ }catch(e){if(AUTH.user)$('whoTime').textContent='Speichern ausstehend'}
  saveBusy=false;
  if(saveAgain){saveAgain=false;flushSave()}
 }
@@ -647,6 +656,21 @@ function drawWeek(){
  <div class="wk">${days.map(x=>`<div><small>${x.s?Math.max(1,Math.round(x.s/60))+' Min':'–'}</small><i style="height:${x.s/max*100}px"></i><b>${x.d.toLocaleDateString('de-DE',{weekday:'short'})}</b><small>${x.k} Anschl.</small></div>`).join('')}</div>
  <p class="note">Woche gesamt: ${fmtDur(sum)} · ${keys.toLocaleString('de-DE')} Anschläge</p>`;
  $('week').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{weekOff+=+b.dataset.o;drawWeek()})}
+
+/* ---------- Konto- und Wochenfenster ---------- */
+let infoFrom=null;
+function openInfo(id,btn){
+ if(mode==='game')return;
+ infoFrom=btn;weekOff=0;drawMenu();
+ $('acct').hidden=id!=='acct';$('week').hidden=id!=='week';
+ $('info').classList.add('on');$('infox').focus();
+}
+function closeInfo(){if(!$('info').classList.contains('on'))return;$('info').classList.remove('on');if(infoFrom)infoFrom.focus()}
+$('whoName').onclick=e=>openInfo('acct',e.currentTarget);
+$('whoTime').onclick=e=>openInfo('week',e.currentTarget);
+$('infox').onclick=closeInfo;
+$('info').onclick=e=>{if(e.target===$('info'))closeInfo()};
+addEventListener('keydown',e=>{if(!$('info').classList.contains('on'))return;e.stopImmediatePropagation();if(e.key==='Escape'){e.preventDefault();closeInfo()}},true);
 
 /* ---------- Spiel ---------- */
 let G=null,shake=0,mode='menu',prevBoss=null,typeAcc=0;
